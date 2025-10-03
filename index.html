@@ -1,0 +1,632 @@
+<!-- Сайт розроблено студенткою Сірик Анною, група ФЕМП 5-9, факультет інформаційних технологій -->
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tourify — туристична агенція (Сірик Анна, ФЕМП 5-9)</title>
+  <style>
+    :root{
+      --bg:#f1fbff; --card:#ffffff; --accent:#ff6b6b; --accent-2:#ffd166;
+      --muted:#5b6b73; --shadow: 0 8px 24px rgba(12,40,60,0.08);
+      --radius:14px; --maxw:1100px; --glass: rgba(255,255,255,0.7);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#e9fbff 0%,var(--bg) 70%); color:#07323b; -webkit-font-smoothing:antialiased;}
+    .wrap{max-width:var(--maxw); margin:26px auto; padding:18px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,var(--accent),#ff9b6b); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; box-shadow:var(--shadow); font-size:20px}
+    h1{margin:0; font-size:20px}
+    nav{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .navbtn{background:transparent; border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700; color:#07323b}
+    .navbtn.active{background:var(--card); box-shadow:var(--shadow)}
+    .lang-toggle{display:flex; gap:6px; align-items:center}
+    .lang-btn{padding:6px 8px; border-radius:8px; border:1px solid rgba(7,50,59,0.06); cursor:pointer; background:#fff}
+    main{margin-top:18px}
+    .page{display:none; animation:fade .28s ease both}
+    .page.active{display:block}
+    @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+    .hero{display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap}
+    .card{background:var(--card); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;}
+    .card img{width:100%; height:200px; object-fit:cover; background:#eee}
+    .card-body{padding:12px 14px; display:flex; flex-direction:column; gap:8px}
+    .tours{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:12px}
+    .price{font-weight:900; color:var(--accent); font-size:18px;}
+    .muted{color:var(--muted); font-size:13px;}
+    .cta{padding:8px 12px; background:linear-gradient(90deg,var(--accent),#ff9b6b); color:#fff; border:0; border-radius:10px; cursor:pointer; font-weight:700}
+    .secondary{background:#0b5566; color:#fff}
+    footer{margin-top:22px; padding:14px; border-radius:12px; background:linear-gradient(90deg, rgba(255,107,107,0.06), rgba(255,209,102,0.03)); display:flex; justify-content:space-between; align-items:center}
+    .panel{position:fixed; right:20px; bottom:20px; width:380px; max-width:calc(100% - 40px); background:var(--card); border-radius:12px; box-shadow:var(--shadow); padding:14px; transform:translateY(12px); transition:all .22s; opacity:0; visibility:hidden}
+    .panel.open{opacity:1; transform:none; visibility:visible}
+    label{font-size:13px; color:var(--muted)}
+    input, select, textarea{width:100%; padding:8px 10px; border-radius:8px; border:1px solid #e6eef5; background:#fbfeff; outline:none}
+    .options{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .opt{display:flex; gap:8px; align-items:center; font-size:13px}
+    .bookings-list{display:flex; flex-direction:column; gap:10px}
+    .booking-item{background:linear-gradient(180deg,#fff,#fffaf5); padding:10px; border-radius:10px; box-shadow:0 6px 16px rgba(12,40,60,0.04)}
+    .small{font-size:13px}
+    .pill{font-size:12px; padding:6px 8px; border-radius:999px; background:var(--accent-2); color:#7a3b00; font-weight:700}
+    /* responsive */
+    @media (max-width:700px){
+      .hero{flex-direction:column}
+      header{align-items:flex-start}
+      .panel{left:12px; right:12px; bottom:12px; width:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h1 id="site-title">Tourify — туристична агенція</h1>
+          <div class="muted small" id="site-sub">Яскраві тури, просте бронювання — від Сірик Анни</div>
+        </div>
+      </div>
+
+      <nav id="main-nav">
+        <button class="navbtn active" data-target="home">Головна</button>
+        <button class="navbtn" data-target="tours">Тури</button>
+        <button class="navbtn" data-target="bookings">Мої бронювання</button>
+        <button class="navbtn" data-target="about">Про нас</button>
+        <button class="navbtn" data-target="contacts">Контакти</button>
+        <span class="lang-toggle" style="margin-left:6px;">
+          <button class="lang-btn" id="lang-uk">Українська</button>
+          <button class="lang-btn" id="lang-en">English</button>
+        </span>
+      </nav>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section id="home" class="page active">
+        <div class="hero">
+          <div style="flex:1; min-width:260px" class="card">
+            <div class="card-body">
+              <h2 id="home-title">Ласкаво просимо в Tourify!</h2>
+              <p id="home-desc" class="muted">Ми — демонстраційне турагентство. На сайті є 6 різних турів з калькулятором вартості, формою бронювання та експорту підсумку.</p>
+              <div style="display:flex; gap:10px; margin-top:8px">
+                <button class="cta" onclick="navigateTo('tours')">Переглянути тури</button>
+                <button class="cta secondary" onclick="navigateTo('bookings')">Мої бронювання</button>
+              </div>
+              <div style="margin-top:12px" class="muted small">
+                <div><strong>Виконавиця:</strong> Сірик Анна</div>
+                <div><strong>Група:</strong> ФЕМП 5-9 — Факультет інформаційних технологій</div>
+                <div><span class="pill">6 турів</span> • Макс. осіб на бронювання: 6</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:260px" class="card">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=60" alt="Морський тур">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center">
+                <div>
+                  <div class="muted">Пляж та море</div>
+                  <div style="font-weight:800">Морський тур — 7 днів</div>
+                </div>
+                <div class="price">12 500 грн</div>
+              </div>
+              <p class="muted small">Короткий опис туру, фото з Unsplash. Натисни «Забронювати», щоб спробувати форму.</p>
+              <div style="display:flex; gap:8px">
+                <button class="cta" onclick="navigateTo('tours'); setTimeout(()=>openBookingModal(0),200)">Переглянути тури</button>
+                <button class="cta secondary" onclick="openBookingModal(0)">Забронювати</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOURS -->
+      <section id="tours" class="page" aria-labelledby="tours">
+        <h2>Тури — оберіть свій відпочинок</h2>
+        <p class="muted small">Клацніть «Забронювати», щоб відкрити форму бронювання.</p>
+        <div id="tours-grid" class="tours"></div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section id="bookings" class="page">
+        <h2>Мої бронювання</h2>
+        <p class="muted small">Збережені бронювання зберігаються локально в браузері. Можна завантажити підсумок або видалити запис.</p>
+        <div id="bookings-list" class="bookings-list" style="margin-top:12px"></div>
+        <div style="margin-top:12px; display:flex; gap:8px">
+          <button class="cta" onclick="exportAllAsTxt()">Завантажити всі (.txt)</button>
+          <button class="cta" style="background:#a33" onclick="clearAllBookings()">Очистити всі</button>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="page">
+        <h2>Про проєкт</h2>
+        <p class="muted">SPA-демо сайт для курсової роботи. Всі динамічні ефекти реалізовано на JavaScript на клієнтській стороні. Зображення підвантажуються з Unsplash для надійності.</p>
+        <ul>
+          <li>6 повноцінних турів із описом, ціною та фотографіями.</li>
+          <li>Форма бронювання, калькулятор ціни, валідація, localStorage.</li>
+          <li>Експорт бронювання у форматі .txt.</li>
+          <li>Двомовний інтерфейс: українська та англійська.</li>
+        </ul>
+      </section>
+
+      <!-- CONTACTS -->
+      <section id="contacts" class="page">
+        <h2>Контакти</h2>
+        <div style="display:flex; gap:12px; flex-wrap:wrap">
+          <div style="flex:1; min-width:260px" class="card">
+            <div class="card-body">
+              <h3>Турагентство (демо)</h3>
+              <div class="muted small">
+                <div><strong>Email:</strong> info@tourify-demo.ua</div>
+                <div><strong>Телефон:</strong> +380 50 000 00 00</div>
+                <div><strong>Адреса:</strong> вул. Демонстраційна, 1, Львів</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1; min-width:260px" class="card">
+            <div class="card-body">
+              <h3>FAQ</h3>
+              <div class="muted small">
+                <p><strong>Чи потрібно платити зараз?</strong> — Ні, це демо-версія; реальних платежів не виконується.</p>
+                <p><strong>Чи працює офлайн?</strong> — Так, але зовнішні зображення потребують інтернету.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Панель/модаль бронювання -->
+    <aside id="booking-panel" class="panel" aria-hidden="true" role="dialog" aria-labelledby="panel-title">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="panel-title">Бронювання туру</h3>
+        <div style="display:flex; gap:6px; align-items:center">
+          <button class="lang-btn" id="panel-uk">УК</button>
+          <button class="lang-btn" id="panel-en">EN</button>
+          <button onclick="closeBookingModal()" style="border:0; background:transparent; cursor:pointer; font-size:18px">✕</button>
+        </div>
+      </div>
+
+      <div id="selected-tour" class="muted small" style="margin-top:6px"></div>
+
+      <form id="booking-form" onsubmit="event.preventDefault(); handleConfirmBooking();">
+        <div style="margin-top:8px">
+          <label id="lbl-fname">Ім'я</label>
+          <input id="fname" type="text" required />
+        </div>
+        <div style="margin-top:8px">
+          <label id="lbl-lname">Прізвище</label>
+          <input id="lname" type="text" required />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <div style="flex:1">
+            <label id="lbl-email">E-mail</label>
+            <input id="email" type="email" required />
+          </div>
+          <div style="flex:1">
+            <label id="lbl-phone">Телефон</label>
+            <input id="phone" type="tel" required />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <div style="flex:1">
+            <label id="lbl-date">Дата</label>
+            <input id="date" type="date" required />
+          </div>
+          <div style="flex:1">
+            <label id="lbl-persons">Кількість осіб</label>
+            <input id="persons" type="number" min="1" max="6" value="2" required />
+          </div>
+        </div>
+
+        <div style="margin-top:8px">
+          <label>Опції</label>
+          <div class="options">
+            <label class="opt"><input id="opt-meal" type="checkbox"> Харчування (додаткова оплата)</label>
+            <label class="opt"><input id="opt-exc" type="checkbox"> Екскурсії</label>
+            <label class="opt"><input id="opt-trans" type="checkbox"> Трансфер</label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px">
+          <div>
+            <div class="muted small">Поточна ціна</div>
+            <div id="calc-price" style="font-weight:900; font-size:18px">0 грн</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end">
+            <button type="submit" class="cta" style="min-width:150px">Підтвердити бронювання</button>
+            <button type="button" class="cta secondary" onclick="downloadCurrentSummary()">Завантажити підсумок (.txt)</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <footer>
+      <div>
+        <div><strong>Сірик Анна</strong> — студентка, ФЕМП 5-9, факультет інформаційних технологій</div>
+        <div class="muted small">Проєкт: SPA туристична сторінка — демо</div>
+      </div>
+      <div style="text-align:right">
+        <div class="muted small">© Tourify Demo</div>
+        <div class="muted small">Email: info@tourify-demo.ua • +380 50 000 00 00</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**********************
+     * Дані та налаштування
+     **********************/
+    const tours = [
+      {id:0, ukTitle:'Морський тур — Тропіки (7 днів)', enTitle:'Sea Escape — Tropics (7 days)', type:'морський', price:12500, days:7, img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=60', descUk:'Морський відпочинок у тропічному курорті, біля пляжу, з опціями трансферу та екскурсій.', descEn:'Tropical sea escape with beach hotel, optional transfers and excursions.'},
+      {id:1, ukTitle:'Пляжний релакс — Острів (7 днів)', enTitle:'Beach Relax — Island (7 days)', type:'пляжний', price:13900, days:7, img:'https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=60', descUk:'Пляжний відпочинок: сонце, море, спокій та смачні місцеві страви.', descEn:'Classic beach holiday: sun, sea and local cuisine.'},
+      {id:2, ukTitle:'Гірські треки — Альпи (9 днів)', enTitle:'Mountain Treks — Alps (9 days)', type:'гірський', price:15800, days:9, img:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=60', descUk:'Треки в Альпах для активних мандрівників, з гідом.', descEn:'Alpine trekking with local guides for active travelers.'},
+      {id:3, ukTitle:'SPA-релакс — Курорт (5 днів)', enTitle:'SPAralax — Resort (5 days)', type:'spa', price:9800, days:5, img:'spa.jpeg', descUk:'Відновлюючі процедури, спа та wellness програми.', descEn:'Relaxing spa treatments and wellness programs.'},
+      {id:4, ukTitle:'Активні пригоди — Джунглі (8 днів)', enTitle:'Active Adventures — Jungle (8 days)', type:'активний', price:18100, days:8, img:'jungle.jpeg', descUk:'Рафтинг, zip-line та трекінг — для адреналіну.', descEn:'Rafting, zip-line and trekking for adrenaline lovers.'},
+      {id:5, ukTitle:'Міська екскурсія — Європа (6 днів)', enTitle:'City Explorer — Europe (6 days)', type:'міський', price:11200, days:6, img:'city.jpeg', descUk:'Культурні маршрути по найцікавіших європейських містах.', descEn:'Cultural city routes across Europe.'}
+    ];
+
+    // ціни опцій (грн)
+    const pricing = { mealPerPerson:1200, excursionPerPerson:900, transferPerBooking:800 };
+
+    // стан
+    let state = { lang:'uk', currentTourId:null };
+
+    /**********************
+     * Рендер турів
+     **********************/
+    const toursGrid = document.getElementById('tours-grid');
+    function renderTours(){
+      toursGrid.innerHTML = '';
+      tours.forEach(t=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${t.img}" alt="${escapeHtml(getText(t,'Title'))}">
+          <div class="card-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="muted">${getTypeName(t.type)}</div>
+                <div style="font-weight:900">${escapeHtml(getText(t,'Title'))}</div>
+                <div class="muted small">${escapeHtml(getText(t,'Desc'))}</div>
+              </div>
+              <div class="price">${t.price.toLocaleString()} грн</div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="cta" onclick="openBookingModal(${t.id})">${translate('Забронювати','Book')}</button>
+              <button class="cta" style="background:#0b5566" onclick="showTourDetails(${t.id})">${translate('Детальніше','Details')}</button>
+            </div>
+          </div>
+        `;
+        toursGrid.appendChild(card);
+      });
+    }
+
+    function getText(obj, field){
+      if(state.lang === 'uk') return field === 'Title' ? obj.ukTitle : obj.descUk;
+      return field === 'Title' ? obj.enTitle : obj.descEn;
+    }
+    function getTypeName(type){
+      const mapUk = { 'морський':'Морський', 'пляжний':'Пляжний', 'гірський':'Гірський', 'spa':'SPA', 'активний':'Активний', 'міський':'Міський' };
+      const mapEn = { 'морський':'Sea', 'пляжний':'Beach', 'гірський':'Mountain', 'spa':'SPA', 'активний':'Active', 'міський':'City' };
+      return state.lang === 'uk' ? (mapUk[type] || type) : (mapEn[type] || type);
+    }
+    function translate(uk, en){ return state.lang === 'uk' ? uk : en; }
+    function escapeHtml(s){ return (s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    /**********************
+     * Навігація (SPA)
+     **********************/
+    const navBtns = document.querySelectorAll('.navbtn');
+    navBtns.forEach(btn => btn.addEventListener('click', (e) => {
+      const target = btn.dataset.target;
+      navigateTo(target);
+    }));
+
+    function navigateTo(target){
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const page = document.getElementById(target);
+      if(page) page.classList.add('active');
+
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.target === target));
+      // закрити панель бронювання при навігації
+      closeBookingModal();
+      // невелика анімація фокусування
+      if(page) page.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    /**********************
+     * Панель бронювання (відкриття/закриття)
+     **********************/
+    const panel = document.getElementById('booking-panel');
+    const selectedTourEl = document.getElementById('selected-tour');
+    const calcPriceEl = document.getElementById('calc-price');
+
+    function openBookingModal(tourId){
+      const t = tours.find(x=>x.id===tourId);
+      if(!t) return;
+      state.currentTourId = tourId;
+      selectedTourEl.textContent = (state.lang==='uk' ? t.ukTitle : t.enTitle) + ' • ' + getTypeName(t.type) + ' • ' + t.days + (state.lang==='uk' ? ' дн.' : ' days');
+      document.getElementById('booking-form').reset();
+      document.getElementById('persons').value = 2;
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden','false');
+      updatePrice();
+    }
+    function closeBookingModal(){
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden','true');
+      state.currentTourId = null;
+    }
+
+    // закриваємо по Esc
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape') closeBookingModal(); });
+
+    /**********************
+     * Калькулятор ціни (реактивно)
+     **********************/
+    function updatePrice(){
+      const tour = tours.find(t=>t.id===state.currentTourId);
+      if(!tour){ calcPriceEl.textContent = '0 грн'; return 0; }
+      const persons = Math.max(1, Math.min(6, Number(document.getElementById('persons').value || 1)));
+      const meal = document.getElementById('opt-meal').checked;
+      const exc = document.getElementById('opt-exc').checked;
+      const trans = document.getElementById('opt-trans').checked;
+
+      let total = tour.price * persons;
+      if(meal) total += pricing.mealPerPerson * persons;
+      if(exc) total += pricing.excursionPerPerson * persons;
+      if(trans) total += pricing.transferPerBooking;
+      calcPriceEl.textContent = total.toLocaleString() + ' грн';
+      return total;
+    }
+
+    ['persons','opt-meal','opt-exc','opt-trans'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.addEventListener('input', updatePrice);
+    });
+
+    /**********************
+     * Підтвердження бронювання (збереження у localStorage)
+     **********************/
+    function handleConfirmBooking(){
+      const fname = document.getElementById('fname').value.trim();
+      const lname = document.getElementById('lname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const dateVal = document.getElementById('date').value;
+      const persons = Number(document.getElementById('persons').value || 1);
+
+      if(!fname || !lname || !email || !phone || !dateVal){
+        alert(state.lang==='uk' ? 'Будь ласка, заповніть усі обовʼязкові поля.' : 'Please fill all required fields.');
+        return;
+      }
+      if(persons < 1 || persons > 6){
+        alert(state.lang==='uk' ? 'Кількість осіб має бути від 1 до 6.' : 'Persons must be between 1 and 6.');
+        return;
+      }
+
+      const tour = tours.find(t=>t.id===state.currentTourId);
+      if(!tour){ alert('No tour selected'); return; }
+
+      const opts = { meal:document.getElementById('opt-meal').checked, excursion:document.getElementById('opt-exc').checked, transfer:document.getElementById('opt-trans').checked };
+      const total = updatePrice();
+
+      const dt = new Date(document.getElementById('date').value + 'T00:00:00');
+      const formattedDate = dt.getDate().toString().padStart(2,'0') + '.' + (dt.getMonth()+1).toString().padStart(2,'0') + '.' + dt.getFullYear();
+
+      const booking = {
+        id: 'bkg-' + Date.now(),
+        tourId: tour.id,
+        tourTitle: state.lang==='uk' ? tour.ukTitle : tour.enTitle,
+        date: formattedDate,
+        persons, fname, lname, email, phone,
+        options: opts,
+        total,
+        createdAt: new Date().toISOString()
+      };
+
+      const existing = JSON.parse(localStorage.getItem('tourify_bookings') || '[]');
+      existing.unshift(booking);
+      localStorage.setItem('tourify_bookings', JSON.stringify(existing));
+      renderBookings();
+      closeBookingModal();
+      alert(state.lang==='uk' ? 'Бронювання збережено!' : 'Booking saved!');
+    }
+
+    /**********************
+     * Рендер збережених бронювань
+     **********************/
+    function renderBookings(){
+      const listEl = document.getElementById('bookings-list');
+      listEl.innerHTML = '';
+      const items = JSON.parse(localStorage.getItem('tourify_bookings') || '[]');
+      if(items.length === 0){
+        listEl.innerHTML = '<div class="muted small">'+ (state.lang==='uk' ? 'Поки що немає збережених бронювань.' : 'No saved bookings yet.') + '</div>';
+        return;
+      }
+      items.forEach(b=>{
+        const node = document.createElement('div');
+        node.className = 'booking-item';
+        node.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:900">${escapeHtml(b.tourTitle)}</div>
+              <div class="muted small">${b.date} • ${b.persons} ${state.lang==='uk' ? 'осіб' : 'persons'}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:900">${b.total.toLocaleString()} грн</div>
+              <div class="muted small">${new Date(b.createdAt).toLocaleString()}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+            <button class="cta" onclick='downloadBooking("${b.id}")'>${state.lang==='uk' ? 'Завантажити' : 'Download'}</button>
+            <button class="cta" style="background:#a33" onclick='deleteBooking("${b.id}")'>${state.lang==='uk' ? 'Видалити' : 'Delete'}</button>
+          </div>
+        `;
+        listEl.appendChild(node);
+      });
+    }
+
+    function deleteBooking(id){
+      let list = JSON.parse(localStorage.getItem('tourify_bookings') || '[]');
+      list = list.filter(b=>b.id !== id);
+      localStorage.setItem('tourify_bookings', JSON.stringify(list));
+      renderBookings();
+    }
+
+    function clearAllBookings(){
+      if(!confirm(state.lang==='uk' ? 'Впевнені, що хочете видалити всі бронювання?' : 'Are you sure you want to clear all bookings?')) return;
+      localStorage.removeItem('tourify_bookings');
+      renderBookings();
+    }
+
+    /**********************
+     * Завантаження .txt
+     **********************/
+    function bookingToText(b){
+      return [
+        (state.lang==='uk' ? 'Бронювання' : 'Booking') + ': ' + b.id,
+        (state.lang==='uk' ? 'Тур' : 'Tour') + ': ' + b.tourTitle,
+        (state.lang==='uk' ? 'Дата' : 'Date') + ': ' + b.date,
+        (state.lang==='uk' ? 'Кількість осіб' : 'Persons') + ': ' + b.persons,
+        (state.lang==='uk' ? 'Імʼя' : 'First name') + ': ' + b.fname,
+        (state.lang==='uk' ? 'Прізвище' : 'Last name') + ': ' + b.lname,
+        (state.lang==='uk' ? 'Телефон' : 'Phone') + ': ' + b.phone,
+        (state.lang==='uk' ? 'E-mail' : 'E-mail') + ': ' + b.email,
+        (state.lang==='uk' ? 'Опції' : 'Options') + ': ' + [
+          b.options.meal ? (state.lang==='uk' ? 'харчування' : 'meal') : null,
+          b.options.excursion ? (state.lang==='uk' ? 'екскурсії' : 'excursions') : null,
+          b.options.transfer ? (state.lang==='uk' ? 'трансфер' : 'transfer') : null
+        ].filter(Boolean).join(', ') || (state.lang==='uk' ? 'немає' : 'none'),
+        (state.lang==='uk' ? 'Загальна сума' : 'Total') + ': ' + b.total.toLocaleString() + ' грн',
+        (state.lang==='uk' ? 'Створено' : 'Created') + ': ' + new Date(b.createdAt).toLocaleString()
+      ].join('\n');
+    }
+
+    function downloadBooking(id){
+      const list = JSON.parse(localStorage.getItem('tourify_bookings') || '[]');
+      const b = list.find(x=>x.id===id);
+      if(!b) { alert('Not found'); return; }
+      const blob = new Blob([bookingToText(b)], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `booking-${b.id}.txt`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function downloadCurrentSummary(){
+      // сгенеруємо підсумок з полів (на випадок, якщо ще не зберегли)
+      const tour = tours.find(t=>t.id===state.currentTourId);
+      if(!tour){ alert(state.lang==='uk' ? 'Спочатку оберіть тур.' : 'Please select a tour first.'); return; }
+      const fname = document.getElementById('fname').value.trim();
+      const lname = document.getElementById('lname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const dateVal = document.getElementById('date').value;
+      const persons = Number(document.getElementById('persons').value || 1);
+      if(!fname || !lname || !email || !phone || !dateVal){ alert(state.lang==='uk' ? 'Будь ласка, заповніть усі поля для створення підсумку.' : 'Please fill all fields to create summary.'); return; }
+      const opts = { meal:document.getElementById('opt-meal').checked, excursion:document.getElementById('opt-exc').checked, transfer:document.getElementById('opt-trans').checked };
+      const total = updatePrice();
+      const dt = new Date(dateVal + 'T00:00:00');
+      const formattedDate = dt.getDate().toString().padStart(2,'0') + '.' + (dt.getMonth()+1).toString().padStart(2,'0') + '.' + dt.getFullYear();
+      const tmp = {
+        id:'tmp-' + Date.now(),
+        tourTitle: state.lang==='uk' ? tour.ukTitle : tour.enTitle,
+        date: formattedDate, persons, fname, lname, email, phone, options:opts, total, createdAt: new Date().toISOString()
+      };
+      const blob = new Blob([bookingToText(tmp)], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'booking-summary.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function exportAllAsTxt(){
+      const list = JSON.parse(localStorage.getItem('tourify_bookings') || '[]');
+      if(list.length === 0){ alert(state.lang==='uk' ? 'Немає бронювань для експорту.' : 'No bookings to export.'); return; }
+      let out = '';
+      list.forEach((b,i)=> { out += '--- Booking ' + (i+1) + ' ---\n' + bookingToText(b) + '\n\n'; });
+      const blob = new Blob([out], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'all-bookings.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    /**********************
+     * Додаткові функції
+     **********************/
+    function showTourDetails(id){
+      const t = tours.find(x=>x.id===id);
+      if(!t) return;
+      alert((state.lang==='uk' ? 'Тур: ' : 'Tour: ') + (state.lang==='uk' ? t.ukTitle : t.enTitle) + '\n' + (state.lang==='uk' ? t.descUk : t.descEn) + '\n' + t.price.toLocaleString() + ' грн');
+    }
+
+    /**********************
+     * Локалізація інтерфейсу
+     **********************/
+    function setLang(lang){
+      state.lang = lang;
+      document.documentElement.lang = lang === 'uk' ? 'uk' : 'en';
+      document.getElementById('site-title').textContent = lang==='uk' ? 'Tourify — туристична агенція' : 'Tourify — Travel Agency';
+      document.getElementById('site-sub').textContent = lang==='uk' ? 'Яскраві тури, просте бронювання — від Сірик Анни' : 'Bright tours, easy bookings — by Siryk Anna';
+      // nav
+      document.querySelector('[data-target="home"]').textContent = lang==='uk' ? 'Головна' : 'Home';
+      document.querySelector('[data-target="tours"]').textContent = lang==='uk' ? 'Тури' : 'Tours';
+      document.querySelector('[data-target="bookings"]').textContent = lang==='uk' ? 'Мої бронювання' : 'My Bookings';
+      document.querySelector('[data-target="about"]').textContent = lang==='uk' ? 'Про нас' : 'About';
+      document.querySelector('[data-target="contacts"]').textContent = lang==='uk' ? 'Контакти' : 'Contacts';
+      // home
+      document.getElementById('home-title').textContent = lang==='uk' ? 'Ласкаво просимо в Tourify!' : 'Welcome to Tourify!';
+      document.getElementById('home-desc').textContent = lang==='uk' ? 'Ми — демонстраційне турагентство. На сайті є 6 різних турів з калькулятором вартості, формою бронювання та експорту підсумку.' : 'We are a demo travel agency. The site includes 6 tours with price calculator, booking form, and export.';
+      // booking labels
+      document.getElementById('lbl-fname').textContent = lang==='uk' ? "Ім'я" : 'First name';
+      document.getElementById('lbl-lname').textContent = lang==='ук' ? "Прізвище" : 'Last name';
+      document.getElementById('lbl-email').textContent = lang==='uk' ? 'E-mail' : 'E-mail';
+      document.getElementById('lbl-phone').textContent = lang==='uk' ? 'Телефон' : 'Phone';
+      document.getElementById('lbl-date').textContent = lang==='uk' ? 'Дата' : 'Date';
+      document.getElementById('lbl-persons').textContent = lang==='uk' ? 'Кількість осіб' : 'Persons';
+      // buttons that depend on language are updated on re-render
+      renderTours();
+      renderBookings();
+      updatePrice();
+    }
+
+    // language buttons
+    document.getElementById('lang-uk').addEventListener('click', ()=> setLang('uk'));
+    document.getElementById('lang-en').addEventListener('click', ()=> setLang('en'));
+    document.getElementById('panel-uk').addEventListener('click', ()=> setLang('uk'));
+    document.getElementById('panel-en').addEventListener('click', ()=> setLang('en'));
+
+    /**********************
+     * Ініціалізація сторінки
+     **********************/
+    function init(){
+      renderTours();
+      renderBookings();
+      // Делегування: закриття панелі при кліку поза нею (на мобільних краще не закривати випадково)
+      document.addEventListener('click', (e)=>{
+        if(!panel.classList.contains('open')) return;
+        const target = e.target;
+        if(!panel.contains(target) && !target.closest('.cta')){
+          // не закриваємо автоматично, але можна розкоментувати якщо треба
+          // closeBookingModal();
+        }
+      });
+    }
+
+    // Запуск
+    init();
+    // Початкова мова
+    setLang('uk');
+
+    // Експортуємо деякі функції в глобальну область для кнопок у DOM
+    window.openBookingModal = openBookingModal;
+    window.closeBookingModal = closeBookingModal;
+    window.navigateTo = navigateTo;
+    window.downloadBooking = downloadBooking;
+    window.deleteBooking = deleteBooking;
+    window.exportAllAsTxt = exportAllAsTxt;
+    window.clearAllBookings = clearAllBookings;
+    window.downloadCurrentSummary = downloadCurrentSummary;
+  </script>
+</body>
+</html>
